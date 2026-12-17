@@ -1,0 +1,61 @@
+name: Linux .deb build
+
+on:
+  push:
+    branches: [testing]
+  pull_request:
+    branches: [main, testing]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev dpkg-dev
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release binary
+        run: cargo build --release
+      - name: Assemble Debian package
+        run: |
+          set -eux
+          PKG="void-retro-player_0.1.0_amd64"
+          mkdir -p "package/${PKG}/DEBIAN" "package/${PKG}/usr/bin" "package/${PKG}/usr/share/applications"
+          install -Dm755 target/release/void-retro-player "package/${PKG}/usr/bin/void-retro-player"
+          cat > "package/${PKG}/DEBIAN/control" <<EOF
+          Package: void-retro-player
+          Version: 0.1.0
+          Section: sound
+          Priority: optional
+          Architecture: amd64
+          Depends: libgtk-4-1, libc6
+          Maintainer: Iceveil Studios
+          Description: Retro-styled audio and video player
+           A lightweight media player built with Rust and GTK4.
+          EOF
+          cat > "package/${PKG}/usr/share/applications/void-retro-player.desktop" <<EOF
+          [Desktop Entry]
+          Name=Void Retro Player
+          Comment=Retro-styled audio and video player
+          Exec=void-retro-player
+          Terminal=false
+          Type=Application
+          Categories=AudioVideo;Player;
+          EOF
+          dpkg-deb --root-owner-group --build "package/${PKG}"
+          mv "package/${PKG}.deb" "void-retro-player_0.1.0_amd64.deb"
+      - name: Upload .deb package
+        uses: actions/upload-artifact@v4
+        with:
+          name: void-retro-player-deb
+          path: void-retro-player_*_amd64.deb
+          if-no-files-found: error
+          retention-days: 14
