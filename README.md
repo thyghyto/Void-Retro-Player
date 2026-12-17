@@ -15,7 +15,7 @@ A Linux-first retro-futuristic media player. The desktop interface is now writte
 ## Runtime dependencies (Linux Mint 22.x)
 
     sudo apt update
-    sudo apt install python3-gi gir1.2-gtk-4.0 python3-mutagen
+    sudo apt install python3-gi python3-cairo gir1.2-gtk-4.0 python3-mutagen
 
 ## Run from source
 

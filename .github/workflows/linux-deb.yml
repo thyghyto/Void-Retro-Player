@@ -47,7 +47,7 @@ jobs:
           Section: sound
           Priority: optional
           Architecture: all
-          Depends: python3, python3-gi, gir1.2-gtk-4.0, python3-mutagen
+          Depends: python3, python3-gi, python3-cairo, gir1.2-gtk-4.0, python3-mutagen
           Maintainer: Iceveil Studios
           Description: Retro-styled audio and video player
            A lightweight GTK4 media player with album-art and metadata support.

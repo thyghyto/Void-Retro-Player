@@ -15,6 +15,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
+import cairo
 
 try:
     from mutagen import File as MutagenFile
@@ -363,8 +364,7 @@ class VoidRetroPlayer(Gtk.Application):
 
         # Main circular shell.
         cr.new_path()
-        shell = cr.pattern_create_linear(-220, -240, 220, 240) if hasattr(cr, "pattern_create_linear") else None
-        gradient = __import__("cairo").LinearGradient(-220, -240, 220, 240)
+        gradient = cairo.LinearGradient(-220, -240, 220, 240)
         gradient.add_color_stop_rgb(0.0, 0.92, 0.96, 1.0)
         gradient.add_color_stop_rgb(0.22, 0.43, 0.60, 0.98)
         gradient.add_color_stop_rgb(0.62, 0.10, 0.22, 0.70)
@@ -380,7 +380,7 @@ class VoidRetroPlayer(Gtk.Application):
         cr.stroke()
 
         cr.new_path()
-        inner = __import__("cairo").LinearGradient(0, -225, 0, 225)
+        inner = cairo.LinearGradient(0, -225, 0, 225)
         inner.add_color_stop_rgb(0.0, 0.32, 0.48, 0.91)
         inner.add_color_stop_rgb(0.65, 0.10, 0.20, 0.61)
         inner.add_color_stop_rgb(1.0, 0.025, 0.05, 0.24)
@@ -457,7 +457,7 @@ class VoidRetroPlayer(Gtk.Application):
     @classmethod
     def button(cls, cr, x, y, text, active=False) -> None:
         cr.new_path()
-        gradient = __import__("cairo").LinearGradient(x - 15, y - 18, x + 15, y + 18)
+        gradient = cairo.LinearGradient(x - 15, y - 18, x + 15, y + 18)
         if active:
             gradient.add_color_stop_rgb(0, 0.98, 0.99, 1.0)
             gradient.add_color_stop_rgb(1, 0.28, 0.55, 1.0)
