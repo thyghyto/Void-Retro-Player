@@ -2,21 +2,20 @@
 
 Linux-first retro-futuristic audio and video player built with Rust and GTK4.
 
-## 0.2.0 — Interface prototype
+## 0.2.1 — Interface fixes and media metadata
 
-- Custom glossy blue circular player shell, without window decorations.
-- Expand mode with a black background around the circular player.
-- Add-media dialog for common audio and video file formats.
-- Library and visualizer preview panels.
-- Transport controls wired to interface state. Real decoding/playback is the next milestone.
-
-Transparent circular corners depend on compositor support. Initial target: Linux Mint XFCE on X11; Wayland will be tested separately.
+- Fixes Cairo path reuse that caused unwanted lines between circular controls.
+- Adds a separate folder-import control; selected folders are scanned recursively for supported media.
+- Reads common embedded audio tags (title, artist and album) and embedded album artwork with Lofty.
+- Displays album art in the central player screen using contain-fit, preserving the complete image.
+- Keeps the Debian package workflow on the testing branch.
 
 ## Stack
 
 - Rust 2024, GTK4 and Cairo.
-- GStreamer playback backend planned for 0.3.0.
-- SQLite library/history planned for 0.4.0.
+- Lofty for embedded audio metadata and artwork.
+- GStreamer playback backend planned for a later milestone.
+- SQLite library/history planned for a later milestone.
 - No Python, Electron or Chromium runtime.
 
 ## Build
@@ -29,16 +28,17 @@ Transparent circular corners depend on compositor support. Initial target: Linux
 
 ## Debian package
 
-Pushes to testing trigger GitHub Actions. Download the void-retro-player-deb artifact from the workflow run:
+Pushes to testing trigger GitHub Actions. Download the `void-retro-player-deb` artifact from the workflow run:
 
-    sudo apt install ./void-retro-player_0.2.0_amd64.deb
+    sudo apt install ./void-retro-player_0.2.1_amd64.deb
 
 ## Controls
 
-- Plus: choose audio/video files.
+- Plus: choose individual audio/video files.
+- Folder icon beside plus: recursively import supported media from a folder.
 - Left buttons: media library and visualizer preview.
 - Bottom row: library, previous, play/pause, stop, next and visualizer.
 - Top-right square: expanded layout.
 - Top-right X: close.
 
-Playback is not active in this interface prototype; GStreamer integration follows in 0.3.0.
+Playback decoding is not active yet; GStreamer integration is a subsequent milestone. Metadata and embedded cover extraction are enabled for supported tagged files.
