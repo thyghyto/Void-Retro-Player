@@ -8,3 +8,4 @@ license = "GPL-3.0-or-later"
 [dependencies]
 gtk4 = "0.10"
 lofty = "0.22"
+gdk-pixbuf = "0.21"

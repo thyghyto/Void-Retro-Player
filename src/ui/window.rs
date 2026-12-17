@@ -53,7 +53,7 @@ pub fn build(app: &Application) {
     let cover = Picture::new();
     cover.set_size_request(112, 112);
     cover.set_can_shrink(true);
-    cover.set_content_fit(gtk4::ContentFit::Contain);
+    cover.set_keep_aspect_ratio(true);
     cover.set_halign(gtk4::Align::Center);
     cover.set_valign(gtk4::Align::Center);
     cover.set_visible(false);
@@ -342,9 +342,9 @@ fn read_track(path: &Path) -> Track {
                 track.album = value.to_string();
             }
             if let Some(picture) = tag.pictures().first() {
-                let bytes = gtk4::glib::Bytes::from(picture.data());
-                if let Ok(texture) = gtk4::gdk::Texture::from_bytes(&bytes) {
-                    track.cover = Some(texture);
+                let cursor = std::io::Cursor::new(picture.data());
+                if let Ok(pixbuf) = gdk_pixbuf::Pixbuf::from_read(cursor) {
+                    track.cover = Some(gtk4::gdk::Texture::for_pixbuf(&pixbuf));
                 }
             }
         }
