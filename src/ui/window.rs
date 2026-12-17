@@ -185,7 +185,7 @@ fn update_cover(picture: &Picture, state: &State) {
         picture.set_paintable(Some(texture));
         picture.set_visible(true);
     } else {
-        picture.set_paintable(gtk4::gdk::Paintable::NONE);
+        picture.set_paintable(None::<&gtk4::gdk::Texture>);
         picture.set_visible(false);
     }
 }
@@ -437,7 +437,7 @@ fn draw(cr: &Context, w: f64, h: f64, s: &State) {
             label(cr, "ADD MUSIC WITH + OR FOLDER", -78.0, 93.0, 8.0, (0.57, 0.75, 0.95));
             label(cr, "♪", -12.0, 45.0, 42.0, (0.72, 0.87, 1.0));
         }
-        label(cr, &s.status, -145.0, 121.0, 7.0, (0.57, 0.75, 0.95));
+        label(cr, &s.status, -145.0, 137.0, 7.0, (0.57, 0.75, 0.95));
     }
 
     button(cr, -205.0, -35.0, "▤", s.library);
