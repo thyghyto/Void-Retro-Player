@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7f6ff"/><stop offset=".38" stop-color="#579be8"/><stop offset="1" stop-color="#102b5c"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07152c"/><stop offset="1" stop-color="#123b70"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="59" fill="#07142f" stroke="#9ac9ff" stroke-width="4"/>
+<circle cx="64" cy="64" r="52" fill="url(#body)" stroke="#d8efff" stroke-width="2"/>
+<rect x="25" y="29" width="78" height="48" rx="9" fill="url(#screen)" stroke="#b7e0ff" stroke-width="2"/>
+<path d="M36 42h56M36 49h34" stroke="#70baff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<path d="M58 57v-9l13 7-13 7z" fill="#eaf7ff"/>
+<circle cx="64" cy="94" r="13" fill="#173d70" stroke="#d5edff" stroke-width="3"/>
+<circle cx="64" cy="94" r="4" fill="#8bc5ff"/>
+<circle cx="28" cy="88" r="4" fill="#eaf7ff"/><circle cx="100" cy="88" r="4" fill="#eaf7ff"/>
+</svg>
