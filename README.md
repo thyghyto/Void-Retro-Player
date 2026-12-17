@@ -31,7 +31,7 @@ Transparent circular corners depend on compositor support. Initial target: Linux
 
 Pushes to testing trigger GitHub Actions. Download the void-retro-player-deb artifact from the workflow run:
 
-    sudo apt install ./void-retro-player_0.1.0_amd64.deb
+    sudo apt install ./void-retro-player_0.2.0_amd64.deb
 
 ## Controls
 

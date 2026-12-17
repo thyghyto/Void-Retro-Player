@@ -27,12 +27,12 @@ jobs:
       - name: Assemble Debian package
         run: |
           set -eux
-          PKG="void-retro-player_0.1.0_amd64"
+          PKG="void-retro-player_0.2.0_amd64"
           mkdir -p "package/${PKG}/DEBIAN" "package/${PKG}/usr/bin" "package/${PKG}/usr/share/applications"
           install -Dm755 target/release/void-retro-player "package/${PKG}/usr/bin/void-retro-player"
           cat > "package/${PKG}/DEBIAN/control" <<EOF
           Package: void-retro-player
-          Version: 0.1.0
+          Version: 0.2.0
           Section: sound
           Priority: optional
           Architecture: amd64
@@ -51,7 +51,7 @@ jobs:
           Categories=AudioVideo;Player;
           EOF
           dpkg-deb --root-owner-group --build "package/${PKG}"
-          mv "package/${PKG}.deb" "void-retro-player_0.1.0_amd64.deb"
+          mv "package/${PKG}.deb" "void-retro-player_0.2.0_amd64.deb"
       - name: Upload .deb package
         uses: actions/upload-artifact@v4
         with:
