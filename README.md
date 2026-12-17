@@ -1,56 +1,44 @@
 # Void Retro Player
 
-A lightweight, retro-futuristic audio and video player for Linux.
+Linux-first retro-futuristic audio and video player built with Rust and GTK4.
 
-Built from the ground up with **Rust** and **GTK4**. The visual identity will be custom-designed: a compact oval/circular player inspired by glossy Y2K media hardware.
+## 0.2.0 — Interface prototype
 
-## Current status — 0.1.0 Foundation
+- Custom glossy blue circular player shell, without window decorations.
+- Expand mode with a black background around the circular player.
+- Add-media dialog for common audio and video file formats.
+- Library and visualizer preview panels.
+- Transport controls wired to interface state. Real decoding/playback is the next milestone.
 
-- Initial Rust + GTK4 application.
-- Linux-first development.
-- Debian package (.deb) generated automatically by GitHub Actions.
-- Custom interface, playback engine and media library are planned for later milestones.
+Transparent circular corners depend on compositor support. Initial target: Linux Mint XFCE on X11; Wayland will be tested separately.
 
-## Technology
+## Stack
 
-- Rust 2024
-- GTK4 (gtk4-rs)
-- GStreamer (planned playback backend)
-- SQLite (planned local library and history)
+- Rust 2024, GTK4 and Cairo.
+- GStreamer playback backend planned for 0.3.0.
+- SQLite library/history planned for 0.4.0.
+- No Python, Electron or Chromium runtime.
 
-No Python, Electron or Chromium runtime is used.
-
-## Build on Linux Mint / Ubuntu
-
-Install native GTK4 development packages:
+## Build
 
     sudo apt update
     sudo apt install build-essential pkg-config libgtk-4-dev
-
-Build and run:
-
     cargo run
-
-Optimized build:
 
     cargo build --release
 
 ## Debian package
 
-Every push to the testing branch triggers the Linux package workflow. Download the void-retro-player-deb artifact from the completed workflow run.
-
-Install:
+Pushes to testing trigger GitHub Actions. Download the void-retro-player-deb artifact from the workflow run:
 
     sudo apt install ./void-retro-player_0.1.0_amd64.deb
 
-The package uses the system GTK4 runtime (libgtk-4-1), rather than bundling GTK.
+## Controls
 
-## Roadmap
+- Plus: choose audio/video files.
+- Left buttons: media library and visualizer preview.
+- Bottom row: library, previous, play/pause, stop, next and visualizer.
+- Top-right square: expanded layout.
+- Top-right X: close.
 
-- [x] 0.1.0 — Project foundation
-- [ ] 0.2.0 — Custom retro interface
-- [ ] 0.3.0 — GStreamer playback engine
-- [ ] 0.4.0 — Library, playlists and history
-- [ ] 0.5.0 — Visualizer and visual effects
-- [ ] 0.6.0 — Performance and packaging optimization
-- [ ] 1.0.0 — First stable release
+Playback is not active in this interface prototype; GStreamer integration follows in 0.3.0.
