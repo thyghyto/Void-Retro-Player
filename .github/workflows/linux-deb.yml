@@ -1,37 +1,52 @@
 name: Linux .deb build
-
 on:
   push:
     branches: [testing]
   pull_request:
     branches: [main, testing]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build-deb:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - name: Install GTK runtime and headless display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-4.0 python3-mutagen xvfb
       - name: Check Python syntax
         run: python3 -m py_compile app/main.py
+      - name: Smoke-test GTK startup
+        shell: bash
+        run: |
+          set +e
+          timeout 5s xvfb-run -a python3 app/main.py >gtk-smoke.log 2>&1
+          status=$?
+          cat gtk-smoke.log
+          if [ "$status" -eq 124 ]; then
+            echo "GTK stayed open for the smoke-test window: startup passed."
+          elif [ "$status" -eq 0 ]; then
+            echo "GTK exited cleanly during smoke test."
+          else
+            echo "GTK startup failed with exit code $status."
+            exit "$status"
+          fi
       - name: Assemble Debian package
         run: |
           set -eux
-          VERSION="0.3.0"
-          PKG="void-retro-player_${VERSION}_all"
-          mkdir -p "package/${PKG}/DEBIAN" "package/${PKG}/usr/lib/void-retro-player" "package/${PKG}/usr/bin" "package/${PKG}/usr/share/applications" "package/${PKG}/usr/share/icons/hicolor/scalable/apps"
-          install -Dm644 app/main.py "package/${PKG}/usr/lib/void-retro-player/main.py"
-          cat > "package/${PKG}/usr/bin/void-retro-player" <<'EOF'
+          VERSION="0.4.0"
+          PKG="void-retro-player-"$VERSION"_all"
+          mkdir -p "package/$PKG/DEBIAN" "package/$PKG/usr/lib/void-retro-player" "package/$PKG/usr/bin" "package/$PKG/usr/share/applications" "package/$PKG/usr/share/icons/hicolor/scalable/apps"
+          install -Dm644 app/main.py "package/$PKG/usr/lib/void-retro-player/main.py"
+          cat > "package/$PKG/usr/bin/void-retro-player" <<'EOF'
           #!/bin/sh
           exec /usr/bin/python3 /usr/lib/void-retro-player/main.py "$@"
           EOF
-          chmod 755 "package/${PKG}/usr/bin/void-retro-player"
-          install -Dm644 assets/icons/void-retro-player.svg "package/${PKG}/usr/share/icons/hicolor/scalable/apps/void-retro-player.svg"
-          cat > "package/${PKG}/usr/share/applications/void-retro-player.desktop" <<'EOF'
+          chmod 755 "package/$PKG/usr/bin/void-retro-player"
+          install -Dm644 assets/icons/void-retro-player.svg "package/$PKG/usr/share/icons/hicolor/scalable/apps/void-retro-player.svg"
+          cat > "package/$PKG/usr/share/applications/void-retro-player.desktop" <<'EOF'
           [Desktop Entry]
           Name=Void Retro Player
           Comment=Retro-styled audio and video player
@@ -41,19 +56,19 @@ jobs:
           Type=Application
           Categories=AudioVideo;Player;
           EOF
-          cat > "package/${PKG}/DEBIAN/control" <<EOF
+          cat > "package/$PKG/DEBIAN/control" <<EOF
           Package: void-retro-player
-          Version: ${VERSION}
+          Version: $VERSION
           Section: sound
           Priority: optional
           Architecture: all
-          Depends: python3, python3-gi, python3-cairo, gir1.2-gtk-4.0, python3-mutagen
+          Depends: python3, python3-gi, gir1.2-gtk-4.0, python3-mutagen
           Maintainer: Iceveil Studios
           Description: Retro-styled audio and video player
-           A lightweight GTK4 media player with album-art and metadata support.
+           A GTK4 media player with library, metadata and album-art support.
           EOF
-          dpkg-deb --root-owner-group --build "package/${PKG}"
-          mv "package/${PKG}.deb" "void-retro-player_${VERSION}_all.deb"
+          dpkg-deb --root-owner-group --build "package/$PKG"
+          mv "package/$PKG.deb" "void-retro-player_"$VERSION"_all.deb"
       - name: Upload .deb package
         uses: actions/upload-artifact@v4
         with:
