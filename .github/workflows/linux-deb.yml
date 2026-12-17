@@ -16,46 +16,48 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install native dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-4-dev dpkg-dev
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Build release binary
-        run: cargo build --release
+      - name: Check Python syntax
+        run: python3 -m py_compile app/main.py
       - name: Assemble Debian package
         run: |
           set -eux
-          PKG="void-retro-player_0.2.1_amd64"
-          mkdir -p "package/${PKG}/DEBIAN" "package/${PKG}/usr/bin" "package/${PKG}/usr/share/applications"
-          install -Dm755 target/release/void-retro-player "package/${PKG}/usr/bin/void-retro-player"
-          cat > "package/${PKG}/DEBIAN/control" <<EOF
-          Package: void-retro-player
-          Version: 0.2.1
-          Section: sound
-          Priority: optional
-          Architecture: amd64
-          Depends: libgtk-4-1, libc6
-          Maintainer: Iceveil Studios
-          Description: Retro-styled audio and video player
-           A lightweight media player built with Rust and GTK4.
+          VERSION="0.3.0"
+          PKG="void-retro-player_${VERSION}_all"
+          mkdir -p "package/${PKG}/DEBIAN" "package/${PKG}/usr/lib/void-retro-player" "package/${PKG}/usr/bin" "package/${PKG}/usr/share/applications" "package/${PKG}/usr/share/icons/hicolor/scalable/apps"
+          install -Dm644 app/main.py "package/${PKG}/usr/lib/void-retro-player/main.py"
+          cat > "package/${PKG}/usr/bin/void-retro-player" <<'EOF'
+          #!/bin/sh
+          exec /usr/bin/python3 /usr/lib/void-retro-player/main.py "$@"
           EOF
-          cat > "package/${PKG}/usr/share/applications/void-retro-player.desktop" <<EOF
+          chmod 755 "package/${PKG}/usr/bin/void-retro-player"
+          install -Dm644 assets/icons/void-retro-player.svg "package/${PKG}/usr/share/icons/hicolor/scalable/apps/void-retro-player.svg"
+          cat > "package/${PKG}/usr/share/applications/void-retro-player.desktop" <<'EOF'
           [Desktop Entry]
           Name=Void Retro Player
           Comment=Retro-styled audio and video player
           Exec=void-retro-player
+          Icon=void-retro-player
           Terminal=false
           Type=Application
           Categories=AudioVideo;Player;
           EOF
+          cat > "package/${PKG}/DEBIAN/control" <<EOF
+          Package: void-retro-player
+          Version: ${VERSION}
+          Section: sound
+          Priority: optional
+          Architecture: all
+          Depends: python3, python3-gi, gir1.2-gtk-4.0, python3-mutagen
+          Maintainer: Iceveil Studios
+          Description: Retro-styled audio and video player
+           A lightweight GTK4 media player with album-art and metadata support.
+          EOF
           dpkg-deb --root-owner-group --build "package/${PKG}"
-          mv "package/${PKG}.deb" "void-retro-player_0.2.1_amd64.deb"
+          mv "package/${PKG}.deb" "void-retro-player_${VERSION}_all.deb"
       - name: Upload .deb package
         uses: actions/upload-artifact@v4
         with:
           name: void-retro-player-deb
-          path: void-retro-player_*_amd64.deb
+          path: void-retro-player_*_all.deb
           if-no-files-found: error
           retention-days: 14
