@@ -177,8 +177,9 @@ class VoidRetroPlayer(Gtk.Application):
         self.cover.set_valign(Gtk.Align.CENTER)
         self.cover.set_visible(False)
         fixed.put(self.cover, 214, 160)
+        # GTK4: disable targeting on the overlay so canvas clicks pass through.
+        fixed.set_can_target(False)
         overlay.add_overlay(fixed)
-        overlay.set_overlay_pass_through(fixed, True)
 
         self.window.set_child(overlay)
         self.install_css()
