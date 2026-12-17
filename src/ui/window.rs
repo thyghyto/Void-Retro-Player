@@ -342,7 +342,7 @@ fn read_track(path: &Path) -> Track {
                 track.album = value.to_string();
             }
             if let Some(picture) = tag.pictures().first() {
-                let cursor = std::io::Cursor::new(picture.data());
+                let cursor = std::io::Cursor::new(picture.data().to_vec());
                 if let Ok(pixbuf) = gdk_pixbuf::Pixbuf::from_read(cursor) {
                     track.cover = Some(gtk4::gdk::Texture::for_pixbuf(&pixbuf));
                 }
